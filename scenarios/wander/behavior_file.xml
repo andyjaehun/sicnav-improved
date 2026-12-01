@@ -1,0 +1,78 @@
+<BFSM>
+	<!-- "wander": walk to a randomly chosen goal of the human's goal set, pause a
+	     random time, pick the next random goal. Two walk states per human
+	     alternate so the random goal selector runs again on every leg.
+	     Robot path (136.5,-41.7) -> (150.2,-39.1): y = -41.7 + 0.19 (x - 136.5),
+	     i.e. y ~ -41.2 @ x139, -40.7 @ x142, -40.1 @ x145, -39.5 @ x148. -->
+	<State name="external_static" final="1" />
+	<!-- Wait at the start until sim time __HUMAN_START__ s (run_airport.sh fills it in;
+	     run_sicnav.sh releases robot and humans together). -->
+	<State name="wait_a" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="wait_b" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="wait_c" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="wait_a" to="a_walk1"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="wait_b" to="b_north"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="wait_c" to="c_walk1"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+
+	<!-- A: random points on / within ~1 m of the robot path, pause 0.5-3 s -->
+	<State name="a_walk1" final="0"><GoalSelector type="random" goal_set="0" /><VelComponent type="goal" /></State>
+	<State name="a_pause1" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="a_walk2" final="0"><GoalSelector type="random" goal_set="0" /><VelComponent type="goal" /></State>
+	<State name="a_pause2" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="a_walk1" to="a_pause1"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="a_pause1" to="a_walk2"><Condition type="timer" per_agent="true" dist="u" min="0.5" max="3.0" /></Transition>
+	<Transition from="a_walk2" to="a_pause2"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="a_pause2" to="a_walk1"><Condition type="timer" per_agent="true" dist="u" min="0.5" max="3.0" /></Transition>
+
+	<!-- B: north side <-> south side, random x each time, pause 1-4 s -->
+	<State name="b_north" final="0"><GoalSelector type="random" goal_set="1" /><VelComponent type="goal" /></State>
+	<State name="b_pause_n" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="b_south" final="0"><GoalSelector type="random" goal_set="2" /><VelComponent type="goal" /></State>
+	<State name="b_pause_s" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="b_north" to="b_pause_n"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="b_pause_n" to="b_south"><Condition type="timer" per_agent="true" dist="u" min="1.0" max="4.0" /></Transition>
+	<Transition from="b_south" to="b_pause_s"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="b_pause_s" to="b_north"><Condition type="timer" per_agent="true" dist="u" min="1.0" max="4.0" /></Transition>
+
+	<!-- C: random points in the north area (y >= -38), pause 1-5 s -->
+	<State name="c_walk1" final="0"><GoalSelector type="random" goal_set="3" /><VelComponent type="goal" /></State>
+	<State name="c_pause1" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="c_walk2" final="0"><GoalSelector type="random" goal_set="3" /><VelComponent type="goal" /></State>
+	<State name="c_pause2" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="c_walk1" to="c_pause1"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="c_pause1" to="c_walk2"><Condition type="timer" per_agent="true" dist="u" min="1.0" max="5.0" /></Transition>
+	<Transition from="c_walk2" to="c_pause2"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="c_pause2" to="c_walk1"><Condition type="timer" per_agent="true" dist="u" min="1.0" max="5.0" /></Transition>
+
+	<!-- A: on / near the robot path -->
+	<GoalSet id="0">
+		<Goal id="0" type="point" x="137.5" y="-40.6" />
+		<Goal id="1" type="point" x="140.0" y="-41.6" />
+		<Goal id="2" type="point" x="142.5" y="-40.1" />
+		<Goal id="3" type="point" x="145.0" y="-41.0" />
+		<Goal id="4" type="point" x="147.5" y="-39.2" />
+		<Goal id="5" type="point" x="150.5" y="-40.3" />
+	</GoalSet>
+	<!-- B: north of the path -->
+	<GoalSet id="1">
+		<Goal id="0" type="point" x="139.0" y="-37.5" />
+		<Goal id="1" type="point" x="142.5" y="-37.0" />
+		<Goal id="2" type="point" x="146.0" y="-36.5" />
+		<Goal id="3" type="point" x="149.0" y="-36.5" />
+	</GoalSet>
+	<!-- B: south of the path -->
+	<GoalSet id="2">
+		<Goal id="0" type="point" x="139.5" y="-44.5" />
+		<Goal id="1" type="point" x="143.0" y="-44.0" />
+		<Goal id="2" type="point" x="146.5" y="-43.5" />
+		<Goal id="3" type="point" x="149.5" y="-43.0" />
+	</GoalSet>
+	<!-- C: north area, away from the path -->
+	<GoalSet id="3">
+		<Goal id="0" type="point" x="136.0" y="-37.0" />
+		<Goal id="1" type="point" x="140.0" y="-36.0" />
+		<Goal id="2" type="point" x="144.0" y="-35.8" />
+		<Goal id="3" type="point" x="147.0" y="-37.5" />
+		<Goal id="4" type="point" x="150.0" y="-36.5" />
+	</GoalSet>
+</BFSM>

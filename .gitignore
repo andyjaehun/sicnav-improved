@@ -1,0 +1,17 @@
+# build outputs
+build/
+install/
+log/
+__pycache__/
+*.pyc
+# large / generated
+bench_out/
+*.mp4
+release_videos/
+# runtime files written by run_airport.sh
+square/config_resource/scene_file.xml
+square/config_resource/behavior_file.xml
+circle/config_resource/scene_file.xml
+circle/config_resource/behavior_file.xml
+infinite/config_resource/scene_file.xml
+infinite/config_resource/behavior_file.xml

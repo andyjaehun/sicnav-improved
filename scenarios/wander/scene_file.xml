@@ -1,0 +1,80 @@
+<Experiment version="2.0">
+	<!-- SICNav avoidance test "wander": 3 humans move freely (random goals with
+	     random pauses) instead of fixed back-and-forth lines. Only 1-2 of them
+	     get in the robot's way, and not every time.
+	     Robot path: (136.5,-41.7) -> (150.2,-39.1).
+	       A wanderer  (human_aware): random points on/near the robot path,
+	                   pauses 0.5-3 s -> main obstacle, but sees and avoids the robot.
+	       B crosser   (human_aware): alternates north/south of the path,
+	                   crossing at a random x each time, pauses 1-4 s. Avoids the robot.
+	       C stroller  (human_aware): random points in the north area,
+	                   away from the path. Background human.
+	     All walk at the human_aware profile speed (0.7 m/s; speed is per profile).
+	     Humans use obstacleSet="0" (open hall, see scenarios/crossing).
+	     Only profile names human_aware / human_blind have a 3D model in the crowd
+	     plugin (run_airport.sh); other names crash it.
+	     External-agent groups must match the <external_agent> list in the world. -->
+	<SpatialQuery type="kd-tree" test_visibility="false" />
+	<Common time_step="0.1" />
+	<ObstacleSet type="nav_mesh" file_name="L1_navmesh.nav" class="1" />
+	<AgentProfile name="external_agent">
+		<Common class="1" max_accel="5" max_angle_vel="360" max_neighbors="10" max_speed="2" neighbor_dist="5.0" pref_speed="0" r="0.25" obstacleSet="1" />
+		<ORCA tau="1.0" tauObst="0.4" />
+	</AgentProfile>
+	<AgentProfile name="human_aware">
+		<Common class="1" max_accel="2.0" max_angle_vel="360.0" max_neighbors="10" neighbor_dist="5.0" max_speed="1.0" pref_speed="0.7" r="0.25" obstacleSet="0" />
+		<ORCA tau="1.5" tauObst="0.4" />
+	</AgentProfile>
+	<AgentProfile name="human_blind">
+		<Common class="1" max_accel="2.0" max_angle_vel="360.0" max_neighbors="0" neighbor_dist="0.1" max_speed="1.0" pref_speed="0.6" r="0.25" obstacleSet="0" />
+		<ORCA tau="1.5" tauObst="0.4" />
+	</AgentProfile>
+	<AgentGroup>
+		<ProfileSelector type="const" name="external_agent" />
+		<StateSelector type="const" name="external_static" />
+		<Generator type="explicit">
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+		</Generator>
+	</AgentGroup>
+	<AgentGroup>
+		<ProfileSelector type="const" name="external_agent" />
+		<StateSelector type="const" name="external_static" />
+		<Generator type="explicit">
+			<Agent p_x="0.2" p_y="0.2" />
+			<!--TURTLEBOT4_EXTERNAL-->
+		</Generator>
+	</AgentGroup>
+	<!-- A: wanderer near the robot path (avoids the robot) -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="wait_a" />
+		<Generator type="explicit">
+			<Agent p_x="147.5" p_y="-39.2" />
+		</Generator>
+	</AgentGroup>
+	<!-- B: crosser, random crossing points (avoids the robot) -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="wait_b" />
+		<Generator type="explicit">
+			<Agent p_x="141.0" p_y="-44.0" />
+		</Generator>
+	</AgentGroup>
+	<!-- C: stroller in the north area (avoids the robot) -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="wait_c" />
+		<Generator type="explicit">
+			<Agent p_x="138.0" p_y="-36.5" />
+		</Generator>
+	</AgentGroup>
+</Experiment>

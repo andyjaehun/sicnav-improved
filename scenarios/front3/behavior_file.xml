@@ -1,0 +1,41 @@
+<BFSM>
+	<!-- "front3": the three humans stand in a triangle until sim time
+	     __HUMAN_START__ s (robot is released at the same time by run_sicnav.sh),
+	     then are launched one at a time: H1 at once, H2 after 10 s, H3 after 20 s.
+	     Each walks once toward / past the robot's start and then stands still.
+	     Encounters (robot ~0.3 m/s, humans 0.7 m/s): ~11 s, ~19 s, ~26 s.
+	     Change the h2_delay / h3_delay timer values to change the spacing. -->
+	<State name="external_static" final="1" />
+
+	<State name="h1_wait" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="h2_wait" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="h3_wait" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="h1_wait" to="h1_walk"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="h2_wait" to="h2_delay"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="h3_wait" to="h3_delay"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+
+	<!-- extra start delays (timer = time spent in this state) -->
+	<State name="h2_delay" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="h3_delay" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="h2_delay" to="h2_walk"><Condition type="timer" per_agent="false" dist="c" value="10.0" /></Transition>
+	<Transition from="h3_delay" to="h3_walk"><Condition type="timer" per_agent="false" dist="c" value="20.0" /></Transition>
+
+	<State name="h1_walk" final="0"><GoalSelector type="explicit" goal_set="0" goal="0" /><VelComponent type="goal" /></State>
+	<State name="h2_walk" final="0"><GoalSelector type="explicit" goal_set="0" goal="1" /><VelComponent type="goal" /></State>
+	<State name="h3_walk" final="0"><GoalSelector type="explicit" goal_set="0" goal="2" /><VelComponent type="goal" /></State>
+
+	<!-- arrived: stand still -->
+	<State name="h_done" final="1"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="h1_walk" to="h_done"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="h2_walk" to="h_done"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="h3_walk" to="h_done"><Condition type="goal_reached" distance="0.3" /></Transition>
+
+	<GoalSet id="0">
+		<!-- H1: head-on along the path, ends 1.5 m behind the robot's start -->
+		<Goal id="0" type="point" x="135.03" y="-41.98" />
+		<!-- H2: from back-left, diagonally across the path, ends 1.5 m behind / 2 m right of the start -->
+		<Goal id="1" type="point" x="135.40" y="-43.94" />
+		<!-- H3: from back-right, diagonally across the path, ends 1.5 m behind / 2 m left of the start -->
+		<Goal id="2" type="point" x="134.65" y="-40.01" />
+	</GoalSet>
+</BFSM>

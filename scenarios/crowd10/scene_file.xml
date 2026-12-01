@@ -1,0 +1,132 @@
+<Experiment version="2.0">
+	<!-- SICNav avoidance test "crowd10": 10 humans move freely around the robot
+	     path (random goals with random pauses). 8 see and avoid the robot and each
+	     other (human_aware): crossers, wanderers on / near the path, slow crossers
+	     with long stops. 2 are "distracted" (human_blind): they walk back and forth
+	     ALONG the robot path and ignore the robot, so the robot must avoid them.
+	     All 0.7 m/s. Generated from tools/bench/scenarios.py W() (seed 10).
+	     The SICNav pipeline models 3 humans: run with SICNAV_DYNAMIC_HUMANS=1.
+	     Robot path: (136.5,-41.7) <-> (150.2,-39.1) (LAPS=N for repeated laps).
+	     Humans use obstacleSet="0". Only profile names human_aware / human_blind
+	     have a 3D model in the crowd plugin. External-agent groups must match the
+	     <external_agent> list in the world. -->
+	<SpatialQuery type="kd-tree" test_visibility="false" />
+	<Common time_step="0.1" />
+	<ObstacleSet type="nav_mesh" file_name="L1_navmesh.nav" class="1" />
+	<AgentProfile name="external_agent">
+		<Common class="1" max_accel="5" max_angle_vel="360" max_neighbors="10" max_speed="2" neighbor_dist="5.0" pref_speed="0" r="0.25" obstacleSet="1" />
+		<ORCA tau="1.0" tauObst="0.4" />
+	</AgentProfile>
+	<AgentProfile name="human_aware">
+		<Common class="1" max_accel="2.0" max_angle_vel="360.0" max_neighbors="10" neighbor_dist="5.0" max_speed="1.0" pref_speed="0.7" r="0.25" obstacleSet="0" />
+		<ORCA tau="1.5" tauObst="0.4" />
+	</AgentProfile>
+	<AgentProfile name="human_blind">
+		<Common class="1" max_accel="2.0" max_angle_vel="360.0" max_neighbors="0" neighbor_dist="0.1" max_speed="1.0" pref_speed="0.7" r="0.25" obstacleSet="0" />
+		<ORCA tau="1.5" tauObst="0.4" />
+	</AgentProfile>
+	<AgentGroup>
+		<ProfileSelector type="const" name="external_agent" />
+		<StateSelector type="const" name="external_static" />
+		<Generator type="explicit">
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+		</Generator>
+	</AgentGroup>
+	<AgentGroup>
+		<ProfileSelector type="const" name="external_agent" />
+		<StateSelector type="const" name="external_static" />
+		<Generator type="explicit">
+			<Agent p_x="0.2" p_y="0.2" />
+			<!--TURTLEBOT4_EXTERNAL-->
+		</Generator>
+	</AgentGroup>
+	<!-- a: crosser: north <-> south -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="a_wait" />
+		<Generator type="explicit">
+			<Agent p_x="141.80" p_y="-37.44" />
+		</Generator>
+	</AgentGroup>
+	<!-- b: crosser: south <-> north -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="b_wait" />
+		<Generator type="explicit">
+			<Agent p_x="147.87" p_y="-42.60" />
+		</Generator>
+	</AgentGroup>
+	<!-- c: wanders on / near the robot path -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="c_wait" />
+		<Generator type="explicit">
+			<Agent p_x="144.19" p_y="-39.32" />
+		</Generator>
+	</AgentGroup>
+	<!-- d: wanders on / near the robot path -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="d_wait" />
+		<Generator type="explicit">
+			<Agent p_x="148.95" p_y="-40.25" />
+		</Generator>
+	</AgentGroup>
+	<!-- e: path <-> north side -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="e_wait" />
+		<Generator type="explicit">
+			<Agent p_x="140.59" p_y="-39.09" />
+		</Generator>
+	</AgentGroup>
+	<!-- f: slow-paced crosser, long stops -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="f_wait" />
+		<Generator type="explicit">
+			<Agent p_x="146.50" p_y="-43.47" />
+		</Generator>
+	</AgentGroup>
+	<!-- g: slow-paced crosser, long stops -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="g_wait" />
+		<Generator type="explicit">
+			<Agent p_x="149.13" p_y="-35.84" />
+		</Generator>
+	</AgentGroup>
+	<!-- h: south side <-> path -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="h_wait" />
+		<Generator type="explicit">
+			<Agent p_x="139.97" p_y="-43.89" />
+		</Generator>
+	</AgentGroup>
+	<!-- i: DISTRACTED: walks along the robot path, ignores the robot -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_blind" />
+		<StateSelector type="const" name="i_wait" />
+		<Generator type="explicit">
+			<Agent p_x="146.29" p_y="-39.64" />
+		</Generator>
+	</AgentGroup>
+	<!-- j: DISTRACTED: walks along the robot path, ignores the robot -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_blind" />
+		<StateSelector type="const" name="j_wait" />
+		<Generator type="explicit">
+			<Agent p_x="150.29" p_y="-39.29" />
+		</Generator>
+	</AgentGroup>
+</Experiment>

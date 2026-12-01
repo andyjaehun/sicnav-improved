@@ -1,0 +1,80 @@
+<Experiment version="2.0">
+	<!-- SICNav avoidance test "front3": three humans stand together ~11 m in
+	     front of the robot in a triangle (bowling-pin style, tip toward the robot)
+	     and are "launched" at the robot one at a time (all see and avoid the
+	     robot: human_aware).
+	     Robot path: (136.5,-41.7) -> (150.2,-39.1).
+	       H1 tip   (on the path, 11 m ahead)        launched t0      head-on
+	       H2 left  (1.2 m behind the tip, 1 m left)  launched t0+10 s from ~11 o'clock, 12 deg diagonal
+	       H3 right (1.2 m behind the tip, 1 m right) launched t0+20 s from ~1 o'clock, 12 deg diagonal
+	     With the robot at ~0.3 m/s the encounters are at ~11 / 19 / 26 s.
+	     Launch delays: behavior_file.xml (h2_delay / h3_delay).
+	     All walk at the human_aware profile speed (0.7 m/s). CROWD_REACTIVE=0 makes
+	     them ignore the robot instead.
+	     Humans use obstacleSet="0" (open hall, see scenarios/crossing).
+	     Only profile names human_aware / human_blind have a 3D model in the crowd plugin.
+	     External-agent groups must match the <external_agent> list in the world. -->
+	<SpatialQuery type="kd-tree" test_visibility="false" />
+	<Common time_step="0.1" />
+	<ObstacleSet type="nav_mesh" file_name="L1_navmesh.nav" class="1" />
+	<AgentProfile name="external_agent">
+		<Common class="1" max_accel="5" max_angle_vel="360" max_neighbors="10" max_speed="2" neighbor_dist="5.0" pref_speed="0" r="0.25" obstacleSet="1" />
+		<ORCA tau="1.0" tauObst="0.4" />
+	</AgentProfile>
+	<AgentProfile name="human_aware">
+		<Common class="1" max_accel="2.0" max_angle_vel="360.0" max_neighbors="10" neighbor_dist="5.0" max_speed="1.0" pref_speed="0.7" r="0.25" obstacleSet="0" />
+		<ORCA tau="1.5" tauObst="0.4" />
+	</AgentProfile>
+	<AgentProfile name="human_blind">
+		<Common class="1" max_accel="2.0" max_angle_vel="360.0" max_neighbors="0" neighbor_dist="0.1" max_speed="1.0" pref_speed="0.7" r="0.25" obstacleSet="0" />
+		<ORCA tau="1.5" tauObst="0.4" />
+	</AgentProfile>
+	<AgentGroup>
+		<ProfileSelector type="const" name="external_agent" />
+		<StateSelector type="const" name="external_static" />
+		<Generator type="explicit">
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+		</Generator>
+	</AgentGroup>
+	<AgentGroup>
+		<ProfileSelector type="const" name="external_agent" />
+		<StateSelector type="const" name="external_static" />
+		<Generator type="explicit">
+			<Agent p_x="0.2" p_y="0.2" />
+			<!--TURTLEBOT4_EXTERNAL-->
+		</Generator>
+	</AgentGroup>
+	<!-- H1: triangle tip, on the path 11 m ahead -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="h1_wait" />
+		<Generator type="explicit">
+			<Agent p_x="147.31" p_y="-39.65" />
+		</Generator>
+	</AgentGroup>
+	<!-- H2: triangle back-left -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="h2_wait" />
+		<Generator type="explicit">
+			<Agent p_x="148.30" p_y="-38.44" />
+		</Generator>
+	</AgentGroup>
+	<!-- H3: triangle back-right -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="h3_wait" />
+		<Generator type="explicit">
+			<Agent p_x="148.67" p_y="-40.41" />
+		</Generator>
+	</AgentGroup>
+</Experiment>

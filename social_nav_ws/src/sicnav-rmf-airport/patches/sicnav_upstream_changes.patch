@@ -1,0 +1,447 @@
+diff --git a/sicnav/utils/mpc_utils/orca_c_wrapper.py b/sicnav/utils/mpc_utils/orca_c_wrapper.py
+index 3573c33..eaf2848 100644
+--- a/sicnav/utils/mpc_utils/orca_c_wrapper.py
++++ b/sicnav/utils/mpc_utils/orca_c_wrapper.py
+@@ -123,7 +123,9 @@ class ORCACWrapper(Callback):
+         X_hums = X[self.nx_r+self.np_g:]
+ 
+         # Set robot's position now and velocity at prev. time step (ie vel now)
+-        rob_lin_vel = (X[3]*np.cos(X[2]), X[3]*np.sin(X[2]))
++        # diffusion SICNav robot state:
++        # X[2]=sin(theta), X[3]=cos(theta), X[4]=linear velocity
++        rob_lin_vel = (X[4]*X[3], X[4]*X[2])
+         self.sim.setAgentPosition(0, (float(X[0]), float(X[1])))
+         self.sim.setAgentVelocity(0, rob_lin_vel)
+         # The simulation is unaware of the robot's preferred velocity
+diff --git a/sicnav/utils/mpc_utils/sicnav_acados/campc_acados_opt.py b/sicnav/utils/mpc_utils/sicnav_acados/campc_acados_opt.py
+index 95fa7d6..75c0898 100644
+--- a/sicnav/utils/mpc_utils/sicnav_acados/campc_acados_opt.py
++++ b/sicnav/utils/mpc_utils/sicnav_acados/campc_acados_opt.py
+@@ -49,6 +49,23 @@ def export_campc_ocp(mpc_env, file_run_id=None):
+ 
+ 
+     hash = mpc_env.config_hash
++    # SICNAV_COLL_PENALTY_SCALE (default 1): extra weight on robot-human
++    # collision slacks. Part of the cache key so the solver is regenerated.
++    coll_scale = float(os.environ.get('SICNAV_COLL_PENALTY_SCALE', '1'))
++    if coll_scale != 1.0:
++        hash = '{:}_coll{:g}'.format(hash, coll_scale)
++    if os.environ.get('SICNAV_PRED_TOL') is not None:
++        hash = '{:}_ptol{:g}'.format(hash, float(os.environ['SICNAV_PRED_TOL']))
++    # Social-zone ellipse / CBF (mpc_env_new.get_mpc_ellipse_coll_constraints,
++    # get_cbf_constraints) change the constraints -> separate solver cache.
++    if os.environ.get('SICNAV_HUMAN_SHAPE', 'circle') == 'ellipse':
++        hash = '{:}_ell{:g}'.format(hash, float(os.environ.get('SICNAV_ELLIPSE_FRONT', '1.0')))
++    if os.environ.get('SICNAV_CBF_GAMMA') is not None:
++        hash = '{:}_cbf{:g}'.format(hash, float(os.environ['SICNAV_CBF_GAMMA']))
++    if float(os.environ.get('SICNAV_HUM_YIELD', '0.5')) != 0.5:
++        hash = '{:}_yield{:g}'.format(hash, float(os.environ['SICNAV_HUM_YIELD']))
++    if os.environ.get('SICNAV_SQP_ITER') or os.environ.get('SICNAV_QP_ITER'):
++        hash = '{:}_it{:}_{:}'.format(hash, os.environ.get('SICNAV_SQP_ITER', 'd'), os.environ.get('SICNAV_QP_ITER', 'd'))
+     code_export_dir = 'acados_cache/c_generated_code_{:}'.format(hash)
+     json_file = 'acados_cache/acados_sicnav_mpc_{:}.json'.format(hash)
+     # code_export_dir = 'c_generated_code_0' if file_run_id is None else 'c_generated_code_{:}'.format(file_run_id)
+@@ -364,14 +381,25 @@ def export_campc_ocp(mpc_env, file_run_id=None):
+     L2_pen = 1e4
+     L1_pen = 10
+ 
+-    ocp.cost.Zl = L2_pen * np.ones((len(h_expr_list_SLACKED),))
+-    ocp.cost.Zu = L2_pen * np.ones((len(h_expr_list_SLACKED),))
+-    ocp.cost.zl = L1_pen * np.ones((len(h_expr_list_SLACKED),))
+-    ocp.cost.zu = L1_pen * np.ones((len(h_expr_list_SLACKED),))
+-    ocp.cost.Zl_e = L2_pen * np.ones((len(h_e_expr_list_SLACKED),))
+-    ocp.cost.Zu_e = L2_pen * np.ones((len(h_e_expr_list_SLACKED),))
+-    ocp.cost.zl_e = L1_pen * np.ones((len(h_e_expr_list_SLACKED),))
+-    ocp.cost.zu_e = L1_pen * np.ones((len(h_e_expr_list_SLACKED),))
++    def pen_weights(rownames, n):
++        w = np.ones((n,))
++        if coll_scale != 1.0 and len(rownames) == n:
++            for i, name in enumerate(rownames):
++                if name.startswith('coll_const_rob_hum'):
++                    w[i] = coll_scale
++            print('[OPT] collision slack penalty x{:g} on {:} rows'.format(coll_scale, int(np.sum(w != 1.0))))
++        return w
++    w = pen_weights(h_rowname_list_SLACKED, len(h_expr_list_SLACKED))
++    w_e = pen_weights(h_e_rowname_list_SLACKED, len(h_e_expr_list_SLACKED))
++
++    ocp.cost.Zl = L2_pen * w
++    ocp.cost.Zu = L2_pen * w
++    ocp.cost.zl = L1_pen * w
++    ocp.cost.zu = L1_pen * w
++    ocp.cost.Zl_e = L2_pen * w_e
++    ocp.cost.Zu_e = L2_pen * w_e
++    ocp.cost.zl_e = L1_pen * w_e
++    ocp.cost.zu_e = L1_pen * w_e
+ 
+ 
+ 
+@@ -449,6 +477,13 @@ def export_campc_ocp(mpc_env, file_run_id=None):
+ 
+             # ocp.solver_options.ext_fun_compile_flags = "-O3 -mfma -ffast-math -mavx" # instead of -O2 which is the default, do more optimization (O3 is max)
+             ocp.solver_options.ext_fun_compile_flags = "-O3 -ffast-math" # instead of -O2 which is the default, do more optimization (O3 is max)
++            # SICNAV_SQP_ITER / SICNAV_QP_ITER: override the real-time iteration
++            # budget chosen above (3 humans + JMID: SQP 4 / QP 5). Cache key above.
++            if os.environ.get('SICNAV_SQP_ITER'):
++                ocp.solver_options.nlp_solver_max_iter = int(os.environ['SICNAV_SQP_ITER'])
++            if os.environ.get('SICNAV_QP_ITER'):
++                ocp.solver_options.qp_solver_iter_max = int(os.environ['SICNAV_QP_ITER'])
++            print('[OPT] SQP max iter {:}, QP max iter {:}'.format(ocp.solver_options.nlp_solver_max_iter, ocp.solver_options.qp_solver_iter_max))
+             # ocp.solver_options.ext_fun_compile_flags = "-O0" # instead of -O2 which is the default and does some optimization
+             # ocp.solver_options.ext_fun_compile_flags = "-O0 -flto=8" # not sure what flto does
+ 
+diff --git a/sicnav_diffusion/JMID/MID/mid.py b/sicnav_diffusion/JMID/MID/mid.py
+index ac3daef..b84fbce 100755
+--- a/sicnav_diffusion/JMID/MID/mid.py
++++ b/sicnav_diffusion/JMID/MID/mid.py
+@@ -1593,7 +1593,13 @@ class MID:
+         return row_ind, col_ind
+ 
+     def _add_mean(self, data, node):
+-        data = data + np.expand_dims(node.get_mean_x_and_y(), axis=0)
++        mean_xy = torch.as_tensor(
++            node.get_mean_x_and_y(),
++            dtype=data.dtype,
++            device=data.device
++        ).unsqueeze(0)
++
++        data = data + mean_xy
+         return data
+ 
+     def _unnormalize_pixels(self, data, normalized_px, img_width=0, img_height=0):
+diff --git a/sicnav_diffusion/policy/sicnav_acados.py b/sicnav_diffusion/policy/sicnav_acados.py
+index 7009174..a2c38d0 100644
+--- a/sicnav_diffusion/policy/sicnav_acados.py
++++ b/sicnav_diffusion/policy/sicnav_acados.py
+@@ -1007,15 +1007,27 @@ class SICNavAcados(Policy):
+     # Overwrite set_env to also configure the policy's env-related values
+     def set_env(self, env, file_run_id=None):
+         super().set_env(env)
++
++        # REAL-TIME DEPLOYMENT:
++        # README: enable this when using SICNav on a robot in real time.
++        self.outdoor_robot_setting = True
++
+         env.set_human_observability(False)
+         tot_time = env.time_limit
+         self.time_step = env.time_step
+-        self.rate = 1.0 / self.time_step # rate of the mpc solver, i.e. how many times it runs per second this can be different from the env discretization time step when running on a real robot
++        # REAL-TIME DEPLOYMENT:
++        # controller replanning rate; independent of MPC discretization time_step.
++        self.rate = 10.0
+ 
+         _ = env.reset() # to ensure that static obstacles are created as an object.
+ 
+         init_start_time = time.time()
+         env_config = env.config
++
++        # REAL-TIME DEPLOYMENT:
++        # MPCEnv reads outdoor_robot_setting from env.wild.
++        env_config.set('env', 'wild', 'true')
++
+         policy_config = self.config
+         sim_env = env
+         self.time_step = env_config.getfloat('env', 'time_step')
+@@ -1070,13 +1082,32 @@ class SICNavAcados(Policy):
+             'config' : policy_config,
+             'env_config' : env_config,
+         }
+-        self.mpc_env = MPCEnv(self.time_step, dummy_state, self.num_hums, self.horiz, policy_config, env_config, isSim=True)
++        self.mpc_env = MPCEnv(
++            self.time_step,
++            dummy_state,
++            self.num_hums,
++            self.horiz,
++            policy_config,
++            env_config,
++            isSim=False,
++            rate=self.rate,
++        )
+ 
++        print("[REALTIME] policy outdoor_robot_setting =", self.outdoor_robot_setting)
++        print("[REALTIME] MPCEnv outdoor_robot_setting =", self.mpc_env.outdoor_robot_setting)
++        print("[REALTIME] MPCEnv isSim =", self.mpc_env.isSim)
++        print("[REALTIME] controller rate =", self.rate)
+ 
+ 
+ 
+-        self.warmstart = True
+-        if self.mpc_env.hum_model == 'orca_casadi_kkt':
++
++        # Warmstart (BlockSQP) re-enabled: orca_casadi_new.py now uses CasADi's
++        # built-in 'ldl' linear solver instead of HSL MA27.
++        # SICNAV_WARMSTART=0 reproduces the earlier no-warmstart setting.
++        self.warmstart = os.environ.get("SICNAV_WARMSTART", "1") != "0"
++        print("[REALTIME] warmstart =", self.warmstart)
++
++        if self.mpc_env.hum_model == 'orca_casadi_kkt' and self.warmstart:
+             self.init_warmstart_solver()
+         self.reuse_K = self.horiz
+ 
+@@ -1489,7 +1520,7 @@ class SICNavAcados(Policy):
+                 self.num_prev_used += 1
+             else:
+                 debug_text2 = " EMER. BRAKE"
+-                cur_vel = x_guess[3, 0]
++                cur_vel = x_guess[4, 0]
+                 actions = []
+                 rob_states = [np.atleast_2d(x_guess[:, 0]).T]
+                 f_still_moving = True
+@@ -1503,7 +1534,29 @@ class SICNavAcados(Policy):
+                     prev_state = rob_states[count-1]
+                     next_action = np.array([lowest_feasible_vel, 0.0]+[0.0 for _ in range(self.mpc_env.nVars_hums)]+[0.0 for _ in range(self.mpc_env.nLambda)])
+                     actions.append(next_action)
+-                    next_state = self.mpc_env.system_model.f_func_nonlin(prev_state, next_action).toarray()
++                    if self.mpc_env.human_pred_MID:
++                        mid_idx = min(count - 1, MID_samples.shape[0] - 2)
++
++                        MID_sample_t = MID_samples[mid_idx, :, :]
++                        MID_sample_tp1 = MID_samples[mid_idx + 1, :, :]
++
++                        stacked_preds = np.hstack([
++                            MID_sample_t[:, 0],
++                            MID_sample_t[:, 1],
++                            MID_sample_tp1[:, 0],
++                            MID_sample_tp1[:, 1]
++                        ]).reshape(-1, 1)
++
++                        next_state = self.mpc_env.system_model.f_func_nonlin(
++                            prev_state,
++                            next_action,
++                            stacked_preds
++                        ).toarray()
++                    else:
++                        next_state = self.mpc_env.system_model.f_func_nonlin(
++                            prev_state,
++                            next_action
++                        ).toarray()
+                     rob_states.append(next_state)
+                     cur_vel = lowest_feasible_vel
+                     f_still_moving = lowest_feasible_vel - 0.0 > 1e-10
+@@ -1512,9 +1565,9 @@ class SICNavAcados(Policy):
+ 
+                 u_val = np.concatenate([np.atleast_2d(action).T for action in actions]+
+                                     [np.tile(np.atleast_2d(next_action).T, (1, self.horiz-len(actions)))], -1)
+-                if self.mpc_env.hum_model == 'orca_casadi_kkt':
+-                    u_val_hums = u_val[self.mpc_env.nu_r:, :K_orca]
+-                    u_val = np.vstack([u_val[:, :], u_val_hums])
++                #if self.mpc_env.hum_model == 'orca_casadi_kkt':
++                #    u_val_hums = u_val[self.mpc_env.nu_r:, :K_orca]
++                #    u_val = np.vstack([u_val[:, :], u_val_hums])
+                 x_val_noorca = np.concatenate([rob_state for rob_state in rob_states]+
+                                     [np.tile(next_state, (1, self.horiz-len(actions)))], -1)
+                 x_val_hums = x_guess[self.mpc_env.nx_r+self.mpc_env.np_g:,:]
+diff --git a/sicnav_diffusion/utils/mpc_utils/mpc_env_new.py b/sicnav_diffusion/utils/mpc_utils/mpc_env_new.py
+index b09f92d..1f86a2c 100644
+--- a/sicnav_diffusion/utils/mpc_utils/mpc_env_new.py
++++ b/sicnav_diffusion/utils/mpc_utils/mpc_env_new.py
+@@ -217,6 +217,8 @@ class MPCEnv(object):
+         self.input_constraints_sym = [con.get_symbolic_model() for con in self.input_constraints]
+ 
+         self.input_state_constraints  = [acc_con for acc_con in acc_cons] + [con for con in hums_max_vel_consts+hums_max_acc_consts+hums_orca_consts]
++        if self.hum_model == 'orca_casadi_kkt':
++            self.input_state_constraints += self.get_cbf_constraints()  # empty unless SICNAV_CBF_GAMMA is set
+         self.input_state_constraints_sym = [con.get_symbolic_model() for con in self.input_state_constraints]
+ 
+         self.numstab_state_consts = [con for con in hum_numstab_consts]
+@@ -299,6 +301,7 @@ class MPCEnv(object):
+         # read buffer_env and read buffer_pol and strip of all whitespace and strip \n and strip = and then append to eachother
+         self.config_str = buffer_env.getvalue().replace(' ', '').replace('\n', '').replace('=', '') + buffer_pol.getvalue().replace(' ', '').replace('\n', '').replace('=', '')
+         self.config_hash = hashlib.md5(self.config_str.encode()).hexdigest()
++        print("[MPCEnv] CONFIG HASH =", self.config_hash)
+ 
+         if env_config is not None:
+             self.env_config = env_config
+@@ -1015,7 +1018,98 @@ class MPCEnv(object):
+         return capsule_const
+ 
+ 
++    # ---- Social-zone ellipse + discrete-time CBF ------------------------------
++    # Enabled with SICNAV_HUMAN_SHAPE=ellipse (default: original circles).
++    # After Jang & Ghaffari, "Social Zone as a Barrier Function for
++    # Socially-Compliant Robot Navigation" (arXiv 2405.15101): the zone a robot
++    # must not enter is an ellipse stretched along the human's walking
++    # direction, enforced as a CBF inside the MPC.
++    #   lateral half-width = comb_rad (same as the original circle)
++    #   rear reach         = comb_rad
++    #   front reach        = comb_rad + SICNAV_ELLIPSE_FRONT [s] * |v_h|
++    # A standing human (|v_h| ~ 0) gives exactly the original circle. v_h is the
++    # MPC's own (ORCA-KKT) human velocity at each stage, so the zone turns with
++    # the human the MPC predicts.
++    # h is scaled by comb_rad^2 so it has the units (m^2) and slack weights of
++    # the original |d|^2 - comb_rad^2 circle constraint. h >= 0 is safe.
++    def social_zone_h(self, p_r, p_h, v_h, comb_rad):
++        k_front = float(os.environ.get('SICNAV_ELLIPSE_FRONT', '1.0'))
++        speed = cs.sqrt(v_h[0]**2 + v_h[1]**2 + 1e-4)
++        ext = k_front * speed            # extra reach in front of the human
++        a = comb_rad + 0.5 * ext         # semi-axis along walking direction
++        s = 0.5 * ext                    # ellipse centre shifted forward
++        dx = p_r[0] - p_h[0]
++        dy = p_r[1] - p_h[1]
++        # p = d . (v/speed): component along the walking direction. Written as
++        # |d|^2 - p^2 + (b/a)^2 (p - s)^2 - b^2 instead of d_perp^2 + ... so that
++        # v -> 0 (direction undefined) smoothly gives the circle |d|^2 - b^2.
++        p = (dx * v_h[0] + dy * v_h[1]) / speed
++        # Lateral semi-axis b' chosen so the half-width right beside the human
++        # (p = 0) is still comb_rad: the ellipse always contains the original
++        # circle. (b/b')^2 = 1 - (s/a)^2.
++        lat_scale = 1.0 - (s / a)**2
++        return (comb_rad / a)**2 * (p - s)**2 + lat_scale * (dx**2 + dy**2 - p**2) - comb_rad**2
++
++    def human_shape_is_ellipse(self):
++        return os.environ.get('SICNAV_HUMAN_SHAPE', 'circle') == 'ellipse'
++
++    def get_mpc_ellipse_coll_constraints(self):
++        coll_consts = []
++        X = self.X
++        for j_idx in range(self.num_hums):
++            comb_rad = self.callback_orca.human_radii[j_idx] + self.radius + self.rob_len_buffer + 0.01
++            off = self.nx_r + self.np_g + self.nx_hum * j_idx
++            h = self.social_zone_h(X[0:2], X[off:off+2], X[off+2:off+4], comb_rad)
++            name = 'coll_const_rob_hum{:}'.format(j_idx)  # same name: penalty scaling still applies
++            func = cs.Function(name, [X], [-h], ['input'], ['const'])
++            coll_consts.append(NonlinearConstraint(env=self,
++                                                   sym_cs_func=func,
++                                                   constrained_variable=ConstrainedVariableType.STATE,
++                                                   name=name,
++                                                   row_names=['ellipse']))
++        return coll_consts
++
++    def get_cbf_constraints(self):
++        """Discrete-time CBF  h(x_{k+1}) >= (1 - gamma) h(x_k)  for every human.
++        Enabled with SICNAV_CBF_GAMMA in (0, 1]. x_{k+1} uses the MPC's own robot
++        dynamics and the ORCA-KKT human velocity decision variables, so the
++        constraint depends on (x_k, u_k) only. Smaller gamma = keep away earlier.
++        """
++        gamma = os.environ.get('SICNAV_CBF_GAMMA')
++        if gamma is None:
++            return []
++        gamma = float(gamma)
++        X, U = self.X, self.U
++        XU = cs.vertcat(X, U)
++        next_p_r = self.next_X_r_fn(X[:self.nx_r], U[:self.nu_r], self.time_step)[0:2]
++        cons = []
++        for j_idx in range(self.num_hums):
++            comb_rad = self.callback_orca.human_radii[j_idx] + self.radius + self.rob_len_buffer + 0.01
++            off = self.nx_r + self.np_g + self.nx_hum * j_idx
++            X_h = X[off:off+self.nx_hum]
++            U_h = U[self.nu_r + self.nvars_hum * j_idx:self.nu_r + self.nvars_hum * (j_idx + 1)]
++            next_p_h = self.get_next_P_humj_cs_func(X_h, U_h)
++            next_v_h = self.orca_vxy_scaling * U_h[0:2]
++            if self.human_shape_is_ellipse():
++                h_k = self.social_zone_h(X[0:2], X_h[0:2], X_h[2:4], comb_rad)
++                h_kp1 = self.social_zone_h(next_p_r, next_p_h, next_v_h, comb_rad)
++            else:
++                h_k = (X[0] - X_h[0])**2 + (X[1] - X_h[1])**2 - comb_rad**2
++                h_kp1 = (next_p_r[0] - next_p_h[0])**2 + (next_p_r[1] - next_p_h[1])**2 - comb_rad**2
++            name = 'cbf_rob_hum{:}'.format(j_idx)
++            func = cs.Function(name, [XU], [-(h_kp1 - (1.0 - gamma) * h_k)], ['input'], ['con'])
++            cons.append(NonlinearConstraint(env=self,
++                                            sym_cs_func=func,
++                                            constrained_variable=ConstrainedVariableType.INPUT_AND_STATE,
++                                            name=name,
++                                            row_names=['cbf_gamma{:g}'.format(gamma)]))
++        print('[MPCEnv] CBF constraints: gamma={:g}, shape={:}'.format(gamma, 'ellipse' if self.human_shape_is_ellipse() else 'circle'))
++        return cons
++
+     def get_mpc_coll_constraints(self):
++        if self.human_shape_is_ellipse():
++            print('[MPCEnv] human collision shape: ellipse social zone (front k={:})'.format(os.environ.get('SICNAV_ELLIPSE_FRONT', '1.0')))
++            return self.get_mpc_ellipse_coll_constraints()
+         # Constraints for collision avoidance with simulated humans
+         # Old way, just circles
+         coll_consts = []
+@@ -1489,10 +1583,18 @@ class MPCEnv(object):
+         for hum_idx in range(self.num_hums):
+             potential_max = cs.mmax(closest_samp_dists[hum_idx, :])
+             # if all the samples are dummy samples and identical, then the max distance will be zero. In this case, set it to 5.0m to allow ORCA to deviate from the samples.
+-            max_dist = cs.if_else(potential_max > 1e-3,
+-                       potential_max,
+-                       10.0,
+-                       True)
++            # SICNAV_PRED_TOL (m): when set, tight (confident) predictions keep
++            # the modelled human within this distance of the samples instead of
++            # the 10 m^2 "dummy samples" fallback, which let a standing human
++            # be assumed to step out of the robot's way.
++            pred_tol = os.environ.get('SICNAV_PRED_TOL')
++            if pred_tol is not None:
++                max_dist = cs.fmax(potential_max, float(pred_tol)**2)
++            else:
++                max_dist = cs.if_else(potential_max > 1e-3,
++                           potential_max,
++                           10.0,
++                           True)
+             max_sq_dist_between_pair_of_samples_list.append(max_dist)
+ 
+         max_sq_dist_between_pair_of_samples_prefunc = cs.vertcat(*tuple(max_sq_dist_between_pair_of_samples_list)) # shape (num_hums, 1)
+diff --git a/sicnav_diffusion/utils/mpc_utils/orca_casadi_new.py b/sicnav_diffusion/utils/mpc_utils/orca_casadi_new.py
+index d771c96..1a73975 100644
+--- a/sicnav_diffusion/utils/mpc_utils/orca_casadi_new.py
++++ b/sicnav_diffusion/utils/mpc_utils/orca_casadi_new.py
+@@ -75,6 +75,15 @@ class casadiORCA(object):
+         self.init_one_hum_eqns()
+ 
+         self.get_ORCA_pairwise = self.init_get_ORCA_pairwise_casadi_fns()
++        # SICNAV_HUM_YIELD: share of a robot-human conflict the modelled human
++        # resolves (ORCA reciprocity, default 0.5 = "the human dodges half").
++        # Lower = the MPC trusts humans less to step aside, so the robot avoids
++        # more itself. Human-human pairs keep 0.5.
++        hum_yield = float(os.environ.get('SICNAV_HUM_YIELD', '0.5'))
++        if hum_yield != 0.5:
++            self.get_ORCA_pairwise_humrob_fn = self.init_get_ORCA_pairwise_casadi_fns(resp=hum_yield, fn_name='get_ORCA_pairwise_humrob')
++        else:
++            self.get_ORCA_pairwise_humrob_fn = self.get_ORCA_pairwise
+         self.get_ORCA_humstatic_noadj = self.init_get_ORCA_humstatic_fns()
+         self.get_ORCA_humstatic_withadj = self.init_get_ORCA_humstatic_fns(with_adj_pt=True)
+         self.get_v_pref_fromstate_csfunc = self.init_get_v_pref_fromstate_csfunc()
+@@ -231,7 +240,7 @@ class casadiORCA(object):
+         return line_norms, line_scalars
+ 
+ 
+-    def init_get_ORCA_pairwise_casadi_fns(self, casadi_dict=None, time_coll_hor=None):
++    def init_get_ORCA_pairwise_casadi_fns(self, casadi_dict=None, time_coll_hor=None, resp=0.5, fn_name='get_ORCA_pairwise'):
+         time_coll_hor = self.time_coll_hor if time_coll_hor is None else time_coll_hor
+         X_humA = cs.SX.sym('X_humA', self.nx_hum)
+         X_humB = cs.SX.sym('X_humB', self.nx_hum)
+@@ -337,7 +346,7 @@ class casadiORCA(object):
+ 
+         line_dir = ans[0:2]
+         u = ans[2:]
+-        line_pt = X_humA[2:4] + 0.5 * u
++        line_pt = X_humA[2:4] + resp * u
+         line_norm = cs.vertcat(-line_dir[1], line_dir[0])
+ 
+         line_norm_checked = line_norm
+@@ -351,7 +360,7 @@ class casadiORCA(object):
+         dummy_line_pt = -1.15*v_max*line_norm
+         line_scalar_checked = cs.if_else(discriminant < 0.0, line_norm.T @ dummy_line_pt, line_norm.T @ line_pt, True)
+ 
+-        pairwise_orca_fn = cs.Function('get_ORCA_pairwise', [X_humA, X_humB, radA, radB], [line_norm, line_pt, line_norm_checked, line_scalar_checked])
++        pairwise_orca_fn = cs.Function(fn_name, [X_humA, X_humB, radA, radB], [line_norm, line_pt, line_norm_checked, line_scalar_checked])
+         return pairwise_orca_fn
+ 
+ 
+@@ -671,7 +680,7 @@ class casadiORCA(object):
+ 
+         radA = self.agent_radii[humA_idx]
+         radB = self.agent_radii[-1]
+-        return self.get_ORCA_pairwise(X_humA, X_humB, radA, radB)
++        return self.get_ORCA_pairwise_humrob_fn(X_humA, X_humB, radA, radB)
+ 
+ 
+     def get_ORCA_pairwise_humhum(self, X, humA_idx, humB_idx, casadi_dict=None):
+@@ -892,6 +901,7 @@ class casadiORCA(object):
+             # opts["jit_options"] = {"verbose":True, "flags":["-O3", "-ffast-math", "-mfma", "-mavx"]}
+             opts["jit_options"] = {"verbose":True, "flags":["-O3", "-ffast-math"]}
+ 
++            opts["linsol"] = "ldl"  # HSL-free (default ma27 needs libhsl)
+             opts["max_iter"] = 10
+             opts["regularity_check"] = True
+             opts["qpsol_options"] = {"printLevel":"none","enableRegularisation":True}
+@@ -1057,6 +1067,7 @@ class casadiORCA(object):
+         # opts["jit_options"] = {"verbose":True, "flags":["-O3", "-ffast-math", "-mfma", "-mavx"]}
+         opts["jit_options"] = {"verbose":True, "flags":["-O3", "-ffast-math"]}
+         opts["qpsol"] = "qpoases"
++        opts["linsol"] = "ldl"  # HSL-free (default ma27 needs libhsl)
+         opts["regularity_check"] = True
+         opts["qpsol_options"] = {"printLevel":"none", "enableRegularisation":True}
+         opts["max_iter"] = 10

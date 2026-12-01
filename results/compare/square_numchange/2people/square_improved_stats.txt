@@ -1,0 +1,7 @@
+duration          : 283.8 s (sim), 2839 frames, 5 humans
+robot path        : 94.1 m
+goal/start visits : []
+min distance      : 0.38 m (at t=88.6 s)
+time < 1.0 m      : 26.8 s (9.4 %)
+contact (< 0.5 m) : 0.6 s
+closest approach per human: 1:0.67, 2:0.59, 3:0.75, 4:0.53, 5:0.38

@@ -1,0 +1,182 @@
+<BFSM>
+	<!-- "crowd10": every human waits until sim time __HUMAN_START__ s, then walks to a
+	     random goal of its set A, pauses a random time, walks to a random goal of set
+	     B, pauses, and repeats. Goal sets: 0 north of the path, 1 south of it,
+	     2 on / within 1.2 m of it, 3 on the path line (distracted walkers). -->
+	<State name="external_static" final="1" />
+
+	<!-- a: crosser: north <-> south -->
+	<State name="a_wait" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="a_a" final="0"><GoalSelector type="random" goal_set="1" /><VelComponent type="goal" /></State>
+	<State name="a_pa" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="a_b" final="0"><GoalSelector type="random" goal_set="0" /><VelComponent type="goal" /></State>
+	<State name="a_pb" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="a_wait" to="a_a"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="a_a" to="a_pa"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="a_pa" to="a_b"><Condition type="timer" per_agent="true" dist="u" min="1.0" max="3.0" /></Transition>
+	<Transition from="a_b" to="a_pb"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="a_pb" to="a_a"><Condition type="timer" per_agent="true" dist="u" min="1.0" max="3.0" /></Transition>
+
+	<!-- b: crosser: south <-> north -->
+	<State name="b_wait" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="b_a" final="0"><GoalSelector type="random" goal_set="0" /><VelComponent type="goal" /></State>
+	<State name="b_pa" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="b_b" final="0"><GoalSelector type="random" goal_set="1" /><VelComponent type="goal" /></State>
+	<State name="b_pb" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="b_wait" to="b_a"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="b_a" to="b_pa"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="b_pa" to="b_b"><Condition type="timer" per_agent="true" dist="u" min="1.0" max="3.0" /></Transition>
+	<Transition from="b_b" to="b_pb"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="b_pb" to="b_a"><Condition type="timer" per_agent="true" dist="u" min="1.0" max="3.0" /></Transition>
+
+	<!-- c: wanders on / near the robot path -->
+	<State name="c_wait" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="c_a" final="0"><GoalSelector type="random" goal_set="2" /><VelComponent type="goal" /></State>
+	<State name="c_pa" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="c_b" final="0"><GoalSelector type="random" goal_set="2" /><VelComponent type="goal" /></State>
+	<State name="c_pb" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="c_wait" to="c_a"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="c_a" to="c_pa"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="c_pa" to="c_b"><Condition type="timer" per_agent="true" dist="u" min="0.5" max="3.0" /></Transition>
+	<Transition from="c_b" to="c_pb"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="c_pb" to="c_a"><Condition type="timer" per_agent="true" dist="u" min="0.5" max="3.0" /></Transition>
+
+	<!-- d: wanders on / near the robot path -->
+	<State name="d_wait" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="d_a" final="0"><GoalSelector type="random" goal_set="2" /><VelComponent type="goal" /></State>
+	<State name="d_pa" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="d_b" final="0"><GoalSelector type="random" goal_set="2" /><VelComponent type="goal" /></State>
+	<State name="d_pb" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="d_wait" to="d_a"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="d_a" to="d_pa"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="d_pa" to="d_b"><Condition type="timer" per_agent="true" dist="u" min="0.5" max="3.0" /></Transition>
+	<Transition from="d_b" to="d_pb"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="d_pb" to="d_a"><Condition type="timer" per_agent="true" dist="u" min="0.5" max="3.0" /></Transition>
+
+	<!-- e: path <-> north side -->
+	<State name="e_wait" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="e_a" final="0"><GoalSelector type="random" goal_set="2" /><VelComponent type="goal" /></State>
+	<State name="e_pa" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="e_b" final="0"><GoalSelector type="random" goal_set="0" /><VelComponent type="goal" /></State>
+	<State name="e_pb" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="e_wait" to="e_a"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="e_a" to="e_pa"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="e_pa" to="e_b"><Condition type="timer" per_agent="true" dist="u" min="1.0" max="3.0" /></Transition>
+	<Transition from="e_b" to="e_pb"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="e_pb" to="e_a"><Condition type="timer" per_agent="true" dist="u" min="1.0" max="3.0" /></Transition>
+
+	<!-- f: slow-paced crosser, long stops -->
+	<State name="f_wait" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="f_a" final="0"><GoalSelector type="random" goal_set="0" /><VelComponent type="goal" /></State>
+	<State name="f_pa" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="f_b" final="0"><GoalSelector type="random" goal_set="1" /><VelComponent type="goal" /></State>
+	<State name="f_pb" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="f_wait" to="f_a"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="f_a" to="f_pa"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="f_pa" to="f_b"><Condition type="timer" per_agent="true" dist="u" min="2.0" max="5.0" /></Transition>
+	<Transition from="f_b" to="f_pb"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="f_pb" to="f_a"><Condition type="timer" per_agent="true" dist="u" min="2.0" max="5.0" /></Transition>
+
+	<!-- g: slow-paced crosser, long stops -->
+	<State name="g_wait" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="g_a" final="0"><GoalSelector type="random" goal_set="1" /><VelComponent type="goal" /></State>
+	<State name="g_pa" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="g_b" final="0"><GoalSelector type="random" goal_set="0" /><VelComponent type="goal" /></State>
+	<State name="g_pb" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="g_wait" to="g_a"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="g_a" to="g_pa"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="g_pa" to="g_b"><Condition type="timer" per_agent="true" dist="u" min="2.0" max="5.0" /></Transition>
+	<Transition from="g_b" to="g_pb"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="g_pb" to="g_a"><Condition type="timer" per_agent="true" dist="u" min="2.0" max="5.0" /></Transition>
+
+	<!-- h: south side <-> path -->
+	<State name="h_wait" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="h_a" final="0"><GoalSelector type="random" goal_set="2" /><VelComponent type="goal" /></State>
+	<State name="h_pa" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="h_b" final="0"><GoalSelector type="random" goal_set="1" /><VelComponent type="goal" /></State>
+	<State name="h_pb" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="h_wait" to="h_a"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="h_a" to="h_pa"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="h_pa" to="h_b"><Condition type="timer" per_agent="true" dist="u" min="1.0" max="3.0" /></Transition>
+	<Transition from="h_b" to="h_pb"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="h_pb" to="h_a"><Condition type="timer" per_agent="true" dist="u" min="1.0" max="3.0" /></Transition>
+
+	<!-- i: DISTRACTED: walks along the robot path, ignores the robot -->
+	<State name="i_wait" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="i_a" final="0"><GoalSelector type="random" goal_set="3" /><VelComponent type="goal" /></State>
+	<State name="i_pa" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="i_b" final="0"><GoalSelector type="random" goal_set="3" /><VelComponent type="goal" /></State>
+	<State name="i_pb" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="i_wait" to="i_a"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="i_a" to="i_pa"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="i_pa" to="i_b"><Condition type="timer" per_agent="true" dist="u" min="0.5" max="2.0" /></Transition>
+	<Transition from="i_b" to="i_pb"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="i_pb" to="i_a"><Condition type="timer" per_agent="true" dist="u" min="0.5" max="2.0" /></Transition>
+
+	<!-- j: DISTRACTED: walks along the robot path, ignores the robot -->
+	<State name="j_wait" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="j_a" final="0"><GoalSelector type="random" goal_set="3" /><VelComponent type="goal" /></State>
+	<State name="j_pa" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="j_b" final="0"><GoalSelector type="random" goal_set="3" /><VelComponent type="goal" /></State>
+	<State name="j_pb" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="j_wait" to="j_a"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="j_a" to="j_pa"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="j_pa" to="j_b"><Condition type="timer" per_agent="true" dist="u" min="0.5" max="2.0" /></Transition>
+	<Transition from="j_b" to="j_pb"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="j_pb" to="j_a"><Condition type="timer" per_agent="true" dist="u" min="0.5" max="2.0" /></Transition>
+
+	<!-- north of the robot path -->
+	<GoalSet id="0">
+		<Goal id="0" type="point" x="136.86" y="-38.22" />
+		<Goal id="1" type="point" x="138.37" y="-38.15" />
+		<Goal id="2" type="point" x="139.80" y="-37.65" />
+		<Goal id="3" type="point" x="141.38" y="-37.91" />
+		<Goal id="4" type="point" x="142.68" y="-36.74" />
+		<Goal id="5" type="point" x="144.15" y="-36.45" />
+		<Goal id="6" type="point" x="145.68" y="-36.42" />
+		<Goal id="7" type="point" x="147.29" y="-36.86" />
+		<Goal id="8" type="point" x="148.66" y="-36.05" />
+		<Goal id="9" type="point" x="150.19" y="-36.06" />
+	</GoalSet>
+	<!-- south of the robot path -->
+	<GoalSet id="1">
+		<Goal id="0" type="point" x="138.02" y="-44.34" />
+		<Goal id="1" type="point" x="139.69" y="-45.09" />
+		<Goal id="2" type="point" x="141.17" y="-44.88" />
+		<Goal id="3" type="point" x="142.38" y="-43.20" />
+		<Goal id="4" type="point" x="144.08" y="-44.12" />
+		<Goal id="5" type="point" x="145.49" y="-43.46" />
+		<Goal id="6" type="point" x="146.90" y="-42.85" />
+		<Goal id="7" type="point" x="148.34" y="-42.43" />
+		<Goal id="8" type="point" x="149.93" y="-42.73" />
+		<Goal id="9" type="point" x="151.34" y="-42.13" />
+	</GoalSet>
+	<!-- on / within 1.2 m of the robot path -->
+	<GoalSet id="2">
+		<Goal id="0" type="point" x="146.66" y="-39.38" />
+		<Goal id="1" type="point" x="139.55" y="-40.47" />
+		<Goal id="2" type="point" x="150.31" y="-37.93" />
+		<Goal id="3" type="point" x="146.01" y="-41.01" />
+		<Goal id="4" type="point" x="138.19" y="-42.27" />
+		<Goal id="5" type="point" x="150.08" y="-39.60" />
+		<Goal id="6" type="point" x="142.47" y="-39.59" />
+		<Goal id="7" type="point" x="141.97" y="-40.54" />
+		<Goal id="8" type="point" x="143.74" y="-41.39" />
+		<Goal id="9" type="point" x="145.29" y="-39.19" />
+		<Goal id="10" type="point" x="140.09" y="-41.69" />
+		<Goal id="11" type="point" x="143.45" y="-41.51" />
+		<Goal id="12" type="point" x="144.17" y="-39.47" />
+		<Goal id="13" type="point" x="146.36" y="-39.75" />
+	</GoalSet>
+	<!-- on the robot path line (distracted walkers) -->
+	<GoalSet id="3">
+		<Goal id="0" type="point" x="136.94" y="-41.33" />
+		<Goal id="1" type="point" x="139.01" y="-41.51" />
+		<Goal id="2" type="point" x="140.91" y="-40.81" />
+		<Goal id="3" type="point" x="142.90" y="-40.59" />
+		<Goal id="4" type="point" x="144.84" y="-40.04" />
+		<Goal id="5" type="point" x="146.87" y="-40.05" />
+		<Goal id="6" type="point" x="148.74" y="-39.15" />
+		<Goal id="7" type="point" x="150.81" y="-39.31" />
+	</GoalSet>
+</BFSM>

@@ -1,0 +1,37 @@
+<BFSM>
+	<!-- Each human walks straight back and forth between two points. -->
+	<State name="external_static" final="1" />
+	<!-- Humans wait at their start until sim time __HUMAN_START__ s (filled in by
+	     run_airport.sh); run_airport pauses the sim before that and run_sicnav.sh
+	     resumes it and releases the robot at the same sim time. -->
+	<State name="wait_a" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="wait_b" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<State name="wait_c" final="0"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+	<Transition from="wait_a" to="a_west"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="wait_b" to="b_north"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<Transition from="wait_c" to="c_south"><Condition type="timer" per_agent="false" dist="c" value="__HUMAN_START__" /></Transition>
+	<State name="a_west" final="0"><GoalSelector type="explicit" goal_set="0" goal="0" /><VelComponent type="goal" /></State>
+	<State name="a_east" final="0"><GoalSelector type="explicit" goal_set="0" goal="1" /><VelComponent type="goal" /></State>
+	<State name="b_north" final="0"><GoalSelector type="explicit" goal_set="1" goal="0" /><VelComponent type="goal" /></State>
+	<State name="b_south" final="0"><GoalSelector type="explicit" goal_set="1" goal="1" /><VelComponent type="goal" /></State>
+	<State name="c_south" final="0"><GoalSelector type="explicit" goal_set="2" goal="0" /><VelComponent type="goal" /></State>
+	<State name="c_north" final="0"><GoalSelector type="explicit" goal_set="2" goal="1" /><VelComponent type="goal" /></State>
+	<Transition from="a_west" to="a_east"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="a_east" to="a_west"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="b_north" to="b_south"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="b_south" to="b_north"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="c_south" to="c_north"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<Transition from="c_north" to="c_south"><Condition type="goal_reached" distance="0.3" /></Transition>
+	<GoalSet id="0">
+		<Goal id="0" type="point" x="134.0" y="-42.2" />
+		<Goal id="1" type="point" x="148.0" y="-39.4" />
+	</GoalSet>
+	<GoalSet id="1">
+		<Goal id="0" type="point" x="142.0" y="-37.0" />
+		<Goal id="1" type="point" x="142.0" y="-45.0" />
+	</GoalSet>
+	<GoalSet id="2">
+		<Goal id="0" type="point" x="145.5" y="-44.5" />
+		<Goal id="1" type="point" x="145.5" y="-35.5" />
+	</GoalSet>
+</BFSM>

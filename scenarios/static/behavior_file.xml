@@ -1,0 +1,5 @@
+<BFSM>
+	<!-- Humans stand still at their start positions. -->
+	<State name="external_static" final="1" />
+	<State name="stand" final="1"><GoalSelector type="identity" /><VelComponent type="zero" /></State>
+</BFSM>

@@ -1,0 +1,73 @@
+<Experiment version="2.0">
+	<!-- Humans use obstacleSet="0": straight-line routes here cross nav-mesh
+	     seams in the open hall, which otherwise trap them.
+	     SICNav avoidance test "crossing": 3 humans around the robot path
+	     (136.5,-41.7) -> (150.2,-39.1); all three humans avoid the robot to some extent (CROWD_REACTIVE=0 makes them ignore it). External-agent groups must match the
+	     <external_agent> list in the world (11 RMF robots [+ turtlebot4]). -->
+	<SpatialQuery type="kd-tree" test_visibility="false" />
+	<Common time_step="0.1" />
+	<ObstacleSet type="nav_mesh" file_name="L1_navmesh.nav" class="1" />
+	<AgentProfile name="external_agent">
+		<Common class="1" max_accel="5" max_angle_vel="360" max_neighbors="10" max_speed="2" neighbor_dist="5.0" pref_speed="0" r="0.25" obstacleSet="1" />
+		<ORCA tau="1.0" tauObst="0.4" />
+	</AgentProfile>
+	<!-- human_aware: avoids neighbours incl. the robot (turtlebot4 external agent).
+	     human_blind: ignores everyone (max_neighbors=0), walks its line regardless.
+	     Speed 0.7 m/s. obstacleSet="0": see note at the top. -->
+	<AgentProfile name="human_aware">
+		<Common class="1" max_accel="2.0" max_angle_vel="360.0" max_neighbors="10" neighbor_dist="5.0" max_speed="1.0" pref_speed="0.7" r="0.25" obstacleSet="0" />
+		<ORCA tau="1.5" tauObst="0.4" />
+	</AgentProfile>
+	<AgentProfile name="human_blind">
+		<Common class="1" max_accel="2.0" max_angle_vel="360.0" max_neighbors="0" neighbor_dist="0.1" max_speed="1.0" pref_speed="0.7" r="0.25" obstacleSet="0" />
+		<ORCA tau="1.5" tauObst="0.4" />
+	</AgentProfile>
+	<AgentGroup>
+		<ProfileSelector type="const" name="external_agent" />
+		<StateSelector type="const" name="external_static" />
+		<Generator type="explicit">
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+			<Agent p_x="0.0" p_y="0.0" />
+		</Generator>
+	</AgentGroup>
+	<AgentGroup>
+		<ProfileSelector type="const" name="external_agent" />
+		<StateSelector type="const" name="external_static" />
+		<Generator type="explicit">
+			<Agent p_x="0.2" p_y="0.2" />
+			<!--TURTLEBOT4_EXTERNAL-->
+		</Generator>
+	</AgentGroup>
+	<!-- A: head-on, walks the robot corridor east <-> west -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="wait_a" />
+		<Generator type="explicit">
+			<Agent p_x="148.0" p_y="-39.4" />
+		</Generator>
+	</AgentGroup>
+	<!-- B: crosses the path at x~142 (south -> north first) -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="wait_b" />
+		<Generator type="explicit">
+			<Agent p_x="142.0" p_y="-45.0" />
+		</Generator>
+	</AgentGroup>
+	<!-- C: crosses the path at x~145.5 (north -> south first) -->
+	<AgentGroup>
+		<ProfileSelector type="const" name="human_aware" />
+		<StateSelector type="const" name="wait_c" />
+		<Generator type="explicit">
+			<Agent p_x="145.5" p_y="-35.5" />
+		</Generator>
+	</AgentGroup>
+</Experiment>

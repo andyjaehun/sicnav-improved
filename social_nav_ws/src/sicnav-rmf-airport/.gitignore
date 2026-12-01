@@ -1,0 +1,34 @@
+__pycache__/
+*.pyc
+*.pyo
+*.log
+
+.vscode/
+.idea/
+
+build/
+install/
+log/
+
+*.swp
+*~
+
+# SICNav integration generated files
+__pycache__/
+*.pyc
+*.pyo
+*.before_*
+*.backup
+*.log
+
+# Acados generated solver/cache
+acados_cache/
+c_generated_code_*/
+
+# Models / large data
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.npy
+*.npz
