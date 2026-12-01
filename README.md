@@ -1,6 +1,8 @@
-# 사람이 로봇을 피하지 않을 때도 안전한 SICNav
+## ▶ [비교 영상 · 결과 페이지 바로가기](https://andyjaehun.github.io/sicnav-improved/)
 
-**▶ 비교 영상 보기: https://andyjaehun.github.io/sicnav-improved/**
+> 실험마다 기존 / 개선 SICNav 영상을 나란히 재생하고, 그 아래에 결과 표와 위에서 본 경로 그림이 있습니다.
+
+# 사람이 로봇을 피하지 않을 때도 안전한 SICNav
 
 SICNav(Safe and Interactive Crowd Navigation)는 **사람도 로봇을 보고 피한다**고 가정하고 로봇의 경로를 계획합니다. 사람의 반응은 ORCA로 모델링합니다.
 
