@@ -1,6 +1,6 @@
 # 비교 실험 (기존 SICNav vs 개선 SICNav)
 
-각 폴더에 비교 결과(`*_compare.txt`, `*_compare.png`)와 기록(`*_run.json`, `*_stats.txt`)이 있습니다. 영상은 저장소 [Releases](../../../../releases)에 있습니다.
+각 폴더에 비교 결과(`*_compare.txt`, `*_compare.png`)와 기록(`*_run.json`, `*_stats.txt`)이 있습니다. 영상은 저장소 [Releases](https://github.com/andyjaehun/sicnav-improved/releases)에 있습니다.
 사람은 두 종류입니다. "피함"은 로봇을 보고 피하는 사람이고, "무시"는 로봇을 보지 않고 걷는 사람입니다.
 
 ## square

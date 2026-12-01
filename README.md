@@ -51,17 +51,17 @@ crowd10의 기존 버전은 녹화 시간 안에 3회 왕복을 끝내지 못했
 
 ### 영상
 
-영상은 용량이 커서 [Releases](../../releases)에 올려 두었습니다. 화면 왼쪽 위에 버전 이름이 표시됩니다.
+영상은 용량이 커서 [Releases](https://github.com/andyjaehun/sicnav-improved/releases)에 올려 두었습니다. 화면 왼쪽 위에 버전 이름이 표시됩니다.
 
 | 실험 | 기존 SICNav | 개선 SICNav |
 |---|---|---|
-| crowd10 | [crowd10_original.mp4](../../releases/download/v1.0/crowd10_original.mp4) | [crowd10_improved.mp4](../../releases/download/v1.0/crowd10_improved.mp4) |
-| circle | [circle_original.mp4](../../releases/download/v1.0/circle_original.mp4) | [circle_improved.mp4](../../releases/download/v1.0/circle_improved.mp4) |
-| infinite | [infinite_original.mp4](../../releases/download/v1.0/infinite_original.mp4) | [infinite_improved.mp4](../../releases/download/v1.0/infinite_improved.mp4) |
-| square 1명 무시 | [square_blind1_original.mp4](../../releases/download/v1.0/square_blind1_original.mp4) | [square_blind1_improved.mp4](../../releases/download/v1.0/square_blind1_improved.mp4) |
-| square 2명 무시 | [square_original.mp4](../../releases/download/v1.0/square_original.mp4) | [square_improved.mp4](../../releases/download/v1.0/square_improved.mp4) |
-| square 3명 무시 | [square_blind3_original.mp4](../../releases/download/v1.0/square_blind3_original.mp4) | [square_blind3_improved.mp4](../../releases/download/v1.0/square_blind3_improved.mp4) |
-| square 4명 무시 | [square_blind4_original.mp4](../../releases/download/v1.0/square_blind4_original.mp4) | [square_blind4_improved.mp4](../../releases/download/v1.0/square_blind4_improved.mp4) |
+| crowd10 | [crowd10_original.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/crowd10_original.mp4) | [crowd10_improved.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/crowd10_improved.mp4) |
+| circle | [circle_original.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/circle_original.mp4) | [circle_improved.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/circle_improved.mp4) |
+| infinite | [infinite_original.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/infinite_original.mp4) | [infinite_improved.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/infinite_improved.mp4) |
+| square 1명 무시 | [square_blind1_original.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/square_blind1_original.mp4) | [square_blind1_improved.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/square_blind1_improved.mp4) |
+| square 2명 무시 | [square_original.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/square_original.mp4) | [square_improved.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/square_improved.mp4) |
+| square 3명 무시 | [square_blind3_original.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/square_blind3_original.mp4) | [square_blind3_improved.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/square_blind3_improved.mp4) |
+| square 4명 무시 | [square_blind4_original.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/square_blind4_original.mp4) | [square_blind4_improved.mp4](https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/square_blind4_improved.mp4) |
 
 ### 위에서 본 경로 (예: crowd10)
 
