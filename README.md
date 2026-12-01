@@ -1,5 +1,7 @@
 # 사람이 로봇을 피하지 않을 때도 안전한 SICNav
 
+**▶ 비교 영상 보기: https://andyjaehun.github.io/sicnav-improved/**
+
 SICNav(Safe and Interactive Crowd Navigation)는 **사람도 로봇을 보고 피한다**고 가정하고 로봇의 경로를 계획합니다. 사람의 반응은 ORCA로 모델링합니다.
 
 이 저장소에서는 그 가정이 깨지는 상황을 시험했습니다. 사람이 휴대폰을 보며 걷는 것처럼 로봇을 무시하는 경우입니다.
@@ -51,7 +53,7 @@ crowd10의 기존 버전은 녹화 시간 안에 3회 왕복을 끝내지 못했
 
 ### 영상
 
-영상은 용량이 커서 [Releases](https://github.com/andyjaehun/sicnav-improved/releases)에 올려 두었습니다. 화면 왼쪽 위에 버전 이름이 표시됩니다.
+웹에서 바로 보려면 **[영상 페이지](https://andyjaehun.github.io/sicnav-improved/)** 를 여세요. 파일은 용량이 커서 [Releases](https://github.com/andyjaehun/sicnav-improved/releases)에 올려 두었습니다. 화면 왼쪽 위에 버전 이름이 표시됩니다.
 
 | 실험 | 기존 SICNav | 개선 SICNav |
 |---|---|---|
