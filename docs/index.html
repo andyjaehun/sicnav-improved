@@ -42,9 +42,19 @@
   figcaption::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
   figcaption a { margin-left: auto; font-weight: 400; font-size: .85rem; color: var(--ink-2); }
   video { width: 100%; aspect-ratio: 782 / 602; background: #000; border-radius: 8px; display: block; }
-  details { margin-top: 14px; }
-  summary { cursor: pointer; color: var(--ink-2); font-size: .95rem; }
-  details img { width: 100%; height: auto; margin-top: 10px; border-radius: 6px; border: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 22px 0 8px; }
+  .results { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .results { grid-template-columns: 1fr; } }
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+  th.o { color: var(--orig); } th.i { color: var(--impr); }
+  td:first-child { color: var(--ink-2); }
+  tr.key td { font-weight: 700; }
+  tr.key td:first-child { color: var(--ink); }
+  .path img { width: 100%; height: auto; display: block; border-radius: 6px; border: 1px solid var(--line); background: #fff; }
+  .path p { font-size: .85rem; color: var(--ink-2); margin-top: 6px; }
   .note { font-size: .9rem; color: var(--ink-2); margin-top: 10px; }
   .limits { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
   .limits ul { margin: 0; padding-left: 20px; }
@@ -123,8 +133,18 @@ const vid = (id, kind, label, color) => `
     <video controls preload="metadata" playsinline src="${REL}${id}_${kind}.mp4#t=0.5"></video>
   </figure>`;
 
-document.getElementById("toc").innerHTML = EXP.map(e => `<a href="#${e.id}">${esc(e.title)}</a>`).join("");
-document.getElementById("experiments").innerHTML = EXP.map(e => `
+const KEY = /^(접촉 횟수|최소 거리|1 m 이내)/;
+const table = (head, rows, keyRe) => `
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>${head}</th><th class="o">기존 SICNav</th><th class="i">개선 SICNav</th></tr></thead>
+    <tbody>${rows.map(([k, a, b]) => `<tr${keyRe && keyRe.test(k) ? ' class="key"' : ""}><td>${esc(k)}</td><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</tbody>
+  </table></div>`;
+
+function render(R) {
+  document.getElementById("toc").innerHTML = EXP.map(e => `<a href="#${e.id}">${esc(e.title)}</a>`).join("");
+  document.getElementById("experiments").innerHTML = EXP.map(e => {
+    const r = R && R[e.id];
+    return `
   <section class="exp" id="${e.id}">
     <h2>${esc(e.title)}</h2>
     <p class="setup">${esc(e.setup)}</p>
@@ -134,11 +154,22 @@ document.getElementById("experiments").innerHTML = EXP.map(e => `
       ${vid(e.id, "improved", "개선 SICNav", "var(--impr)")}
     </div>
     ${e.note ? `<p class="note">${esc(e.note)}</p>` : ""}
-    <details>
-      <summary>위에서 본 경로와 시간별 거리 그래프</summary>
+    ${r ? `
+    <h3>결과</h3>
+    <div class="results">
+      ${table("지표", r.rows, KEY)}
+      ${table("사람별 최소 거리 / 접촉", r.per)}
+    </div>` : ""}
+    <h3>위에서 본 로봇 경로</h3>
+    <div class="path">
       <img loading="lazy" src="media/${e.id}_compare.png" alt="${esc(e.title)}: 기존과 개선 SICNav의 로봇 경로와 사람과의 최소 거리">
-    </details>
-  </section>`).join("");
+      <p>색 = 경과 시간, 주황 점 = 후진, 빨간 X = 접촉, 초록/분홍 선 = 로봇을 피하는/무시하는 사람.
+         아래 그래프는 시간에 따른 가장 가까운 사람까지의 거리입니다.
+         <a href="media/${e.id}_compare.txt">결과 원문 (txt)</a></p>
+    </div>
+  </section>`; }).join("");
+}
+fetch("media/results.json").then(r => r.json()).then(render).catch(() => render(null));
 </script>
 </body>
 </html>
