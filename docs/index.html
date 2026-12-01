@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SICNav 개선 결과 영상</title>
+<meta name="description" content="사람이 로봇을 피하지 않을 때, 기존 SICNav와 개선 SICNav의 비교 영상">
+<style>
+  :root {
+    --bg: #fafaf8; --surface: #ffffff; --ink: #1d1d1b; --ink-2: #55544f; --line: #e4e3dd;
+    --orig: #2a78d6; --impr: #eb6834; --good: #1a7f37; --chip: #f1f0ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --surface: #1f1f1d; --ink: #efeee9; --ink-2: #b4b3ab; --line: #34332f;
+            --orig: #3987e5; --impr: #d95926; --good: #3fb950; --chip: #2a2a27; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.6 "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  a { color: var(--orig); }
+  .lead { color: var(--ink-2); max-width: 760px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 28px; }
+  .links a { text-decoration: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px;
+             background: var(--surface); color: var(--ink); font-size: .95rem; }
+  .summary { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+  .summary img { width: 100%; height: auto; display: block; border-radius: 6px; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 28px; }
+  nav.toc a { font-size: .9rem; padding: 4px 10px; border-radius: 999px; background: var(--chip); color: var(--ink); text-decoration: none; }
+  section.exp { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 24px; scroll-margin-top: 16px; }
+  .setup { color: var(--ink-2); font-size: .95rem; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+  .stat { background: var(--chip); border-radius: 8px; padding: 6px 10px; font-size: .9rem; }
+  .stat b { font-variant-numeric: tabular-nums; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+  figure { margin: 0; }
+  figcaption { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 6px; }
+  figcaption::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+  figcaption a { margin-left: auto; font-weight: 400; font-size: .85rem; color: var(--ink-2); }
+  video { width: 100%; aspect-ratio: 782 / 602; background: #000; border-radius: 8px; display: block; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: var(--ink-2); font-size: .95rem; }
+  details img { width: 100%; height: auto; margin-top: 10px; border-radius: 6px; border: 1px solid var(--line); }
+  .note { font-size: .9rem; color: var(--ink-2); margin-top: 10px; }
+  .limits { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .limits ul { margin: 0; padding-left: 20px; }
+  footer { color: var(--ink-2); font-size: .85rem; margin-top: 32px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>사람이 로봇을 피하지 않을 때도 안전한 SICNav</h1>
+  <p class="lead">
+    SICNav는 사람도 로봇을 보고 피한다고 가정합니다. 사람 일부가 로봇을 <b>무시하고</b> 걷는 상황에서
+    기존 SICNav와 개선 SICNav를 같은 조건으로 실행한 영상입니다.
+    (ROS 2 Jazzy, Gazebo Harmonic, TurtleBot4, 각 조건 1회 실행)
+  </p>
+  <div class="links">
+    <a href="https://github.com/andyjaehun/sicnav-improved">GitHub 저장소</a>
+    <a href="https://github.com/andyjaehun/sicnav-improved/blob/main/docs/ALGORITHM.md">무엇을 어떻게 고쳤나</a>
+    <a href="https://github.com/andyjaehun/sicnav-improved/blob/main/docs/CODE_GUIDE.md">코드 위치</a>
+    <a href="https://github.com/andyjaehun/sicnav-improved/releases/tag/v1.0">영상 파일 받기</a>
+  </div>
+
+  <div class="summary">
+    <img src="media/summary_contacts.png" alt="실험별 접촉 횟수: 기존 SICNav와 개선 SICNav. crowd10 17 대 1, circle 7 대 0, infinite 5 대 4, square 무시 1명 7 대 2, 2명 4 대 1, 3명 10 대 3, 4명 12 대 5">
+  </div>
+
+  <nav class="toc" id="toc"></nav>
+  <div id="experiments"></div>
+
+  <div class="limits">
+    <h2>한계</h2>
+    <ul>
+      <li>경로를 따라 정면으로 걸어오며 로봇을 무시하는 사람은 개선 버전도 막지 못합니다 (4명 무시 조건 최소 거리 0.10 m).</li>
+      <li>곡선 경로(원형, 8자)에서는 개선 버전이 경로를 벗어나 돌아다니는 구간이 있습니다.</li>
+      <li>각 조건을 1회씩만 실행했습니다. 사람 움직임이 무작위라 추세를 주장하려면 반복 실행이 필요합니다.</li>
+    </ul>
+  </div>
+
+  <footer>
+    접촉 = 로봇 중심과 사람 중심 사이 0.5 m 미만 진입 (0.55 m 이상 멀어져야 다음 접촉으로 셈).
+    영상 왼쪽 위에 버전 이름이 표시됩니다.
+  </footer>
+</main>
+
+<script>
+const REL = "https://github.com/andyjaehun/sicnav-improved/releases/download/v1.0/";
+const EXP = [
+  { id: "crowd10", title: "crowd10: 공항 터미널, 사람 10명",
+    setup: "14 m 직선 3회 왕복 · 피함 8명, 무시 2명 (로봇 경로를 따라 왕복)",
+    stats: [["접촉", "17회", "1회"], ["최소 거리", "0.04 m", "0.26 m"], ["1 m 이내", "43%", "13%"], ["정지 시간", "69 s", "9 s"]],
+    note: "기존 버전은 녹화 시간 안에 3회 왕복을 끝내지 못했습니다 (2.5회)." },
+  { id: "circle", title: "원형 경로",
+    setup: "반지름 3 m 원 3바퀴 · 피함 3명 (남북·동서·대각선 횡단), 무시 2명 (원 위 배회)",
+    stats: [["접촉", "7회", "0회"], ["최소 거리", "0.26 m", "0.51 m"], ["1 m 이내", "31%", "12%"], ["후진 시간", "66 s", "6 s"]] },
+  { id: "infinite", title: "8자 경로",
+    setup: "반지름 2.5 m 원 2개 3바퀴 · 피함 3명 (양쪽 원 남북, 전체 동서 횡단), 무시 2명 (원 위 배회)",
+    stats: [["접촉", "5회", "4회"], ["최소 거리", "0.14 m", "0.34 m"], ["1 m 이내", "25%", "16%"], ["후진 시간", "124 s", "14 s"]],
+    note: "개선 버전이 곡선 경로에서 경로를 벗어나는 구간이 있습니다." },
+  { id: "square_blind1", title: "사각형 경로: 5명 중 1명 무시",
+    setup: "6 m 사각형 3바퀴 · 무시 h4 (위쪽 변 왕복)",
+    stats: [["접촉", "7회", "2회"], ["최소 거리", "0.15 m", "0.48 m"], ["정지 시간", "127 s", "28 s"]] },
+  { id: "square", title: "사각형 경로: 5명 중 2명 무시",
+    setup: "6 m 사각형 3바퀴 · 무시 h4 (위쪽 변 왕복), h5 (둘레 배회)",
+    stats: [["접촉", "4회", "1회"], ["최소 거리", "0.13 m", "0.38 m"], ["1 m 이내", "16%", "9%"]] },
+  { id: "square_blind3", title: "사각형 경로: 5명 중 3명 무시",
+    setup: "6 m 사각형 3바퀴 · 무시 h4, h5, h1 (아래 변 횡단)",
+    stats: [["접촉", "10회", "3회"], ["최소 거리", "0.34 m", "0.44 m"], ["정지 시간", "120 s", "18 s"]] },
+  { id: "square_blind4", title: "사각형 경로: 5명 중 4명 무시",
+    setup: "6 m 사각형 3바퀴 · 로봇을 피하는 사람은 h3 (왼쪽 변 횡단) 1명뿐",
+    stats: [["접촉", "12회", "5회"], ["최소 거리", "0.07 m", "0.10 m"], ["정지 시간", "106 s", "24 s"]] },
+];
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const vid = (id, kind, label, color) => `
+  <figure>
+    <figcaption style="--c:${color}">${label}<a href="${REL}${id}_${kind}.mp4" download>내려받기</a></figcaption>
+    <video controls preload="metadata" playsinline src="${REL}${id}_${kind}.mp4#t=0.5"></video>
+  </figure>`;
+
+document.getElementById("toc").innerHTML = EXP.map(e => `<a href="#${e.id}">${esc(e.title)}</a>`).join("");
+document.getElementById("experiments").innerHTML = EXP.map(e => `
+  <section class="exp" id="${e.id}">
+    <h2>${esc(e.title)}</h2>
+    <p class="setup">${esc(e.setup)}</p>
+    <div class="stats">${e.stats.map(([k, a, b]) => `<span class="stat">${k}: <b>${a}</b> → <b>${b}</b></span>`).join("")}</div>
+    <div class="pair">
+      ${vid(e.id, "original", "기존 SICNav", "var(--orig)")}
+      ${vid(e.id, "improved", "개선 SICNav", "var(--impr)")}
+    </div>
+    ${e.note ? `<p class="note">${esc(e.note)}</p>` : ""}
+    <details>
+      <summary>위에서 본 경로와 시간별 거리 그래프</summary>
+      <img loading="lazy" src="media/${e.id}_compare.png" alt="${esc(e.title)}: 기존과 개선 SICNav의 로봇 경로와 사람과의 최소 거리">
+    </details>
+  </section>`).join("");
+</script>
+</body>
+</html>
